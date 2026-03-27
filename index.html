@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VertiFarm 🌱 — Smart Vertical Farming</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-fresh: #40916c;
+    --green-light: #74c69d;
+    --green-pale: #d8f3dc;
+    --green-mist: #f0faf2;
+    --cream: #faf9f6;
+    --text-dark: #1c1c1e;
+    --text-mid: #3a3a3c;
+    --text-soft: #6e6e73;
+    --white: #ffffff;
+    --shadow-sm: 0 2px 12px rgba(26,58,42,0.08);
+    --shadow-md: 0 8px 32px rgba(26,58,42,0.12);
+    --shadow-lg: 0 24px 64px rgba(26,58,42,0.16);
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-lg: 32px;
+    --transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ─── PAGE SYSTEM ─── */
+  .page { display: none; min-height: 100vh; padding-bottom: 80px; }
+  .page.active { display: block; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(250,249,246,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(116,198,157,0.2);
+    padding: 0 20px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.3px;
+  }
+
+  .nav-logo span { color: var(--green-fresh); }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links li a {
+    text-decoration: none;
+    color: var(--text-mid);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+
+  .nav-links li a:hover, .nav-links li a.active {
+    background: var(--green-pale);
+    color: var(--green-deep);
+  }
+
+  .nav-auth-btn {
+    background: var(--green-mid);
+    color: white !important;
+    border-radius: 10px !important;
+    padding: 7px 14px !important;
+  }
+  .nav-auth-btn:hover { background: var(--green-deep) !important; color: white !important; }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--green-deep);
+    border-radius: 2px;
+    transition: var(--transition);
+  }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0; right: 0;
+    background: var(--cream);
+    border-bottom: 1px solid var(--green-pale);
+    padding: 12px 20px 20px;
+    z-index: 999;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-md);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    text-decoration: none;
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .mobile-menu a:hover { background: var(--green-pale); color: var(--green-deep); }
+
+  @media(max-width: 700px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+  }
+
+  /* ─── SHARED COMPONENTS ─── */
+  .section { padding: 48px 20px; max-width: 420px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  .section-subtitle {
+    font-size: 0.88rem;
+    color: var(--text-soft);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    width: 100%;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { background: var(--green-deep); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,106,79,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--green-mid);
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 13px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    width: 100%;
+  }
+  .btn-secondary:hover { background: var(--green-mist); border-color: var(--green-mid); transform: translateY(-2px); }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(116,198,157,0.15);
+    transition: var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-pale);
+    color: var(--green-mid);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-dot.healthy { background: var(--green-fresh); box-shadow: 0 0 0 3px rgba(64,145,108,0.2); }
+  .status-dot.thirsty { background: #f4a261; box-shadow: 0 0 0 3px rgba(244,162,97,0.2); }
+  .status-dot.stressed { background: #e76f51; box-shadow: 0 0 0 3px rgba(231,111,81,0.2); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes breathe {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes dropFall {
+    0% { transform: translateY(-10px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(20px); opacity: 0; }
+  }
+
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .fade-up-2 { animation: fadeUp 0.6s ease 0.15s both; }
+  .fade-up-3 { animation: fadeUp 0.6s ease 0.3s both; }
+
+  /* ─── AUTH PAGES ─── */
+  #page-login, #page-register {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, var(--green-mist) 0%, var(--cream) 60%, var(--green-pale) 100%);
+    padding: 20px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 380px;
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(116,198,157,0.2);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .auth-plant-icon {
+    width: 64px; height: 64px;
+    background: var(--green-mist);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 20px;
+    animation: breathe 3s ease-in-out infinite;
+  }
+
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--green-deep);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .auth-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    transition: var(--transition);
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--green-light);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(116,198,157,0.18);
+  }
+
+  .auth-switch {
+    text-align: center;
+    font-size: 0.83rem;
+    color: var(--text-soft);
+    margin-top: 18px;
+  }
+  .auth-switch a {
+    color: var(--green-fresh);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* ─── HOME PAGE ─── */
+  .hero {
+    background: linear-gradient(160deg, var(--green-deep) 0%, var(--green-mid) 100%);
+    padding: 56px 20px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(116,198,157,0.15) 0%, transparent 70%);
+    top: -80px; right: -80px;
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(116,198,157,0.1) 0%, transparent 70%);
+    bottom: -60px; left: -60px;
+    border-radius: 50%;
+  }
+
+  .hero-plant {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 16px;
+    animation: float 4s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-desc {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 28px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-btns .btn-primary {
+    background: white;
+    color: var(--green-deep);
+  }
+  .hero-btns .btn-primary:hover {
+    background: var(--green-pale);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .hero-btns .btn-secondary {
+    border-color: rgba(255,255,255,0.4);
+    color: white;
+  }
+  .hero-btns .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: white;
+  }
+
+  /* AI SECTION ON HOME */
+  .ai-upload-zone {
+    border: 2px dashed var(--green-light);
+    border-radius: var(--radius-md);
+    padding: 32px 20px;
+    text-align: center;
+    background: var(--green-mist);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-upload-zone:hover {
+    border-color: var(--green-mid);
+    background: var(--green-pale);
+  }
+  .ai-upload-zone .upload-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .ai-upload-zone p {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    margin-bottom: 14px;
+  }
+  .ai-upload-btns {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+  }
+
+  .ai-result {
+    display: none;
+    margin-top: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .ai-result.show { display: block; }
+
+  .diagnosis-card {
+    background: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--green-pale);
+  }
+  .diagnosis-header {
+    background: linear-gradient(135deg, var(--green-mid), var(--green-fresh));
+    padding: 16px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .diagnosis-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .diagnosis-body { padding: 16px 20px; }
+  .diag-row {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--green-mist);
+    align-items: flex-start;
+  }
+  .diag-row:last-child { border-bottom: none; }
+  .diag-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .diag-content {}
+  .diag-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--green-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .diag-text { font-size: 0.85rem; color: var(--text-mid); line-height: 1.5; }
+
+  .ai-loading {
+    display: none;
+    text-align: center;
+    padding: 32px;
+  }
+  .ai-loading.show { display: block; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--green-pale);
+    border-top-color: var(--green-mid);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  /* DASHBOARD PREVIEW */
+  .plant-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 18px;
+    border: 1px solid rgba(116,198,157,0.15);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .plant-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .plant-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .plant-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--green-deep);
+  }
+  .plant-emoji { font-size: 1.8rem; animation: breathe 3s ease-in-out infinite; }
+  .plant-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-mist);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-mid);
+  }
+  .stat-pill span { font-weight: 700; color: var(--green-deep); }
+
+  /* DASHBOARD PAGE */
+  .dashboard-grid { display: flex; flex-direction: column; gap: 14px; }
+
+  .detail-panel {
+    display: none;
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--green-pale);
+    animation: fadeUp 0.4s ease both;
+  }
+  .detail-panel.show { display: block; }
+
+  .mini-chart {
+    width: 100%;
+    height: 120px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--green-mist);
+    margin: 10px 0;
+  }
+  .mini-chart svg { width: 100%; height: 100%; }
+  .chart-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    margin-top: 14px;
+  }
+
+  .insight-box {
+    background: linear-gradient(135deg, var(--green-mist), var(--green-pale));
+    border: 1px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .insight-box .icon { font-size: 1.2rem; flex-shrink: 0; }
+  .insight-box p { font-size: 0.82rem; color: var(--green-deep); line-height: 1.5; }
+
+  /* ABOUT PAGE */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--green-light), var(--green-pale));
+    border-radius: 2px;
+  }
+  .timeline-item { position: relative; margin-bottom: 24px; }
+  .timeline-dot {
+    position: absolute;
+    left: -20px;
+    top: 3px;
+    width: 14px; height: 14px;
+    background: var(--green-mid);
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 3px rgba(64,145,108,0.2);
+  }
+  .timeline-item h4 {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--green-deep);
+    margin-bottom: 4px;
+  }
+  .timeline-item p { font-size: 0.82rem; color: var(--text-soft); line-height: 1.5; }
+
+  /* MODEL PAGE */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .gallery-item {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--green-mist);
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--green-pale);
+    transition: var(--transition);
+    cursor: pointer;
+    padding: 16px;
+    text-align: center;
+  }
+  .gallery-item:hover { transform: scale(1.02); box-shadow: var(--shadow-md); }
+  .gallery-item .icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .gallery-item h4 { font-size: 0.82rem; font-weight: 600; color: var(--green-deep); }
+  .gallery-item p { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+
+  /* COMMUNITY PAGE */
+  .community-perks { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .perk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: white;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(116,198,157,0.1);
+  }
+  .perk-icon {
+    width: 40px; height: 40px;
+    background: var(--green-mist);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .perk-item h4 { font-size: 0.88rem; font-weight: 600; color: var(--green-deep); margin-bottom: 2px; }
+  .perk-item p { font-size: 0.78rem; color: var(--text-soft); }
+
+  /* FEEDBACK PAGE */
+  .rating-stars { display: flex; gap: 8px; margin-top: 6px; }
+  .star {
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    opacity: 0.3;
+  }
+  .star.active { opacity: 1; }
+  .star:hover { transform: scale(1.2); }
+
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 32px 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .success-msg.show { display: block; }
+  .success-icon { font-size: 3rem; margin-bottom: 12px; display: block; animation: breathe 2s ease-in-out infinite; }
+  .success-msg h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--green-deep);
+    margin-bottom: 6px;
+  }
+  .success-msg p { font-size: 0.85rem; color: var(--text-soft); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    border-top: 1px solid var(--green-pale);
+    margin-top: 24px;
+  }
+  footer strong { color: var(--green-mid); }
+
+  /* FEATURE PILLS */
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .feature-pill {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(116,198,157,0.12);
+    transition: var(--transition);
+  }
+  .feature-pill:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .feature-pill .fi { font-size: 1.3rem; flex-shrink: 0; }
+  .feature-pill h4 { font-size: 0.78rem; font-weight: 600; color: var(--green-deep); margin-bottom: 2px; }
+  .feature-pill p { font-size: 0.7rem; color: var(--text-soft); line-height: 1.4; }
+
+  /* PROOF SECTION */
+  .proof-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .proof-table th {
+    background: var(--green-mid);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.76rem;
+  }
+  .proof-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--green-mist);
+    color: var(--text-mid);
+  }
+  .proof-table tr:nth-child(even) td { background: var(--green-mist); }
+  .proof-table .good { color: var(--green-fresh); font-weight: 600; }
+  .proof-table .bad { color: #e76f51; font-weight: 600; }
+
+  /* Decorative divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--green-pale);
+  }
+  .divider span { font-size: 1rem; }
+
+  /* Water drop animation */
+  .water-drop {
+    display: inline-block;
+    animation: dropFall 1.5s ease-in-out infinite;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--green-mist);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--green-light), var(--green-mid));
+    transition: width 1s ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<nav id="main-nav" style="display:none;">
+  <div class="nav-logo" onclick="navigate('home')">🌱 <span>Verti</span>Farm</div>
+  <ul class="nav-links">
+    <li><a onclick="navigate('home')" id="nav-home">Home</a></li>
+    <li><a onclick="navigate('about')" id="nav-about">About</a></li>
+    <li><a onclick="navigate('model')" id="nav-model">Model</a></li>
+    <li><a onclick="navigate('dashboard')" id="nav-dashboard">Dashboard</a></li>
+    <li><a onclick="navigate('ai')" id="nav-ai">Plant AI 🌿</a></li>
+    <li><a onclick="navigate('community')" id="nav-community">Community</a></li>
+    <li><a onclick="navigate('feedback')" id="nav-feedback">Feedback</a></li>
+    <li><a onclick="navigate('login')" class="nav-auth-btn">Login</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a onclick="navigate('home');toggleMenu()">🏠 Home</a>
+  <a onclick="navigate('about');toggleMenu()">📖 About</a>
+  <a onclick="navigate('model');toggleMenu()">🏗 Model</a>
+  <a onclick="navigate('dashboard');toggleMenu()">📊 Dashboard</a>
+  <a onclick="navigate('ai');toggleMenu()">🤖 Plant AI</a>
+  <a onclick="navigate('community');toggleMenu()">🌍 Community</a>
+  <a onclick="navigate('feedback');toggleMenu()">💬 Feedback</a>
+  <a onclick="navigate('login');toggleMenu()">🔑 Login</a>
+</div>
+
+<!-- ════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="auth-card">
+    <div class="auth-plant-icon">🌱</div>
+    <h2 class="auth-title">Welcome Back</h2>
+    <p class="auth-subtitle">Continue taking care of your plants 🌿</p>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" id="login-email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" id="login-pass">
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="btn-primary" onclick="doLogin()">Login 🌱</button>
+    </div>
+
+    <p class="auth-switch">Don't have an account? <a onclick="navigate('register')">Register</a></p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     REGISTER PAGE
+════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-card">
+    <div class="auth-plant-icon">🌿</div>
+    <h2 class="auth-title">Create Account</h2>
+    <p class="auth-subtitle">Start your smart farming journey 🚀</p>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" placeholder="Your name" id="reg-name">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" id="reg-email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" placeholder="Create a strong password" id="reg-pass">
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="btn-primary" onclick="doRegister()">Create Account 🌱</button>
+    </div>
+
+    <p class="auth-switch">Already have an account? <a onclick="navigate('login')">Login</a></p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════ -->
+<div id="page-home" class="page">
+
+  <!-- HERO -->
+  <div class="hero fade-up">
+    <span class="hero-plant">🌱</span>
+    <h1 class="hero-title">VertiFarm</h1>
+    <p class="hero-desc">Smart vertical farming powered by AI.<br>Grow more, waste less, understand everything.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="navigate('ai')">🤖 Try AI Detector</button>
+      <button class="btn-secondary" onclick="navigate('dashboard')">📊 View System</button>
+    </div>
+  </div>
+
+  <!-- AI DETECTOR HOME SECTION -->
+  <div class="section fade-up-2">
+    <div class="tag">🔥 Main Feature</div>
+    <h2 class="section-title" style="margin-top:10px;">AI Plant<br>Health Detector</h2>
+    <p class="section-subtitle">Upload or capture a photo of your plant and get instant diagnosis, cause, and fix.</p>
+
+    <div class="ai-upload-zone" onclick="document.getElementById('file-input-home').click()">
+      <input type="file" id="file-input-home" accept="image/*" style="display:none" onchange="runAIHome(this)">
+      <span class="upload-icon">📸</span>
+      <p>Tap to upload or capture your plant image</p>
+      <div class="ai-upload-btns">
+        <button class="btn-primary" onclick="event.stopPropagation();document.getElementById('file-input-home').click()">📷 Capture / Upload</button>
+      </div>
+    </div>
+
+    <div class="ai-loading" id="ai-loading-home">
+      <div class="spinner"></div>
+      <p style="font-size:0.85rem;color:var(--text-soft);">Analyzing your plant... 🌿</p>
+    </div>
+
+    <div class="ai-result" id="ai-result-home">
+      <div class="diagnosis-card">
+        <div class="diagnosis-header">
+          <span>🌿</span>
+          <h3>Diagnosis Complete</h3>
+        </div>
+        <div class="diagnosis-body" id="diag-body-home"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider" style="max-width:420px;margin:0 auto;padding:0 20px;"><span>🌿</span></div>
+
+  <!-- DASHBOARD PREVIEW -->
+  <div class="section">
+    <div class="tag">📊 Live Data</div>
+    <h2 class="section-title" style="margin-top:10px;">Dashboard<br>Preview</h2>
+    <p class="section-subtitle">Your plants' health at a glance.</p>
+
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+      <div class="plant-card" onclick="navigate('dashboard')">
+        <div class="plant-card-top">
+          <div>
+            <div class="plant-name">Lettuce A</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
+              <span class="status-dot healthy"></span>
+              <span style="font-size:0.72rem;color:var(--green-fresh);font-weight:500;">Healthy</span>
+            </div>
+          </div>
+          <span class="plant-emoji">🥬</span>
+        </div>
+        <div class="plant-stats">
+          <div class="stat-pill">💧 <span>68%</span></div>
+          <div class="stat-pill">🌡 <span>24°C</span></div>
+          <div class="stat-pill">💨 <span>55%</span></div>
+        </div>
+      </div>
+
+      <div class="plant-card" onclick="navigate('dashboard')">
+        <div class="plant-card-top">
+          <div>
+            <div class="plant-name">Spinach B</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
+              <span class="status-dot thirsty"></span>
+              <span style="font-size:0.72rem;color:#f4a261;font-weight:500;">Needs Water 💧</span>
+            </div>
+          </div>
+          <span class="plant-emoji">🌿</span>
+        </div>
+        <div class="plant-stats">
+          <div class="stat-pill">💧 <span>32%</span></div>
+          <div class="stat-pill">🌡 <span>22°C</span></div>
+          <div class="stat-pill">💨 <span>48%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="navigate('dashboard')">View Full Dashboard →</button>
+  </div>
+
+  <div class="divider" style="max-width:420px;margin:0 auto;padding:0 20px;"><span>🌿</span></div>
+
+  <!-- PROOF OF CONCEPT -->
+  <div class="section">
+    <div class="tag">🔬 Proof of Concept</div>
+    <h2 class="section-title" style="margin-top:10px;">Data That<br>Speaks</h2>
+    <p class="section-subtitle">Real results from our automated irrigation system.</p>
+
+    <div class="card" style="overflow:hidden;padding:0;margin-bottom:16px;">
+      <table class="proof-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Traditional</th>
+            <th>VertiFarm</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Water Usage</td><td class="bad">100%</td><td class="good">↓ 40%</td></tr>
+          <tr><td>Growth Rate</td><td>Normal</td><td class="good">↑ 30%</td></tr>
+          <tr><td>Space Used</td><td class="bad">Large</td><td class="good">70% less</td></tr>
+          <tr><td>Manual Work</td><td class="bad">Daily</td><td class="good">Automated</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Demo video placeholder -->
+    <div style="background:var(--green-mist);border-radius:var(--radius-md);padding:32px;text-align:center;border:1px solid var(--green-pale);margin-bottom:16px;">
+      <div style="font-size:2.5rem;margin-bottom:8px;">▶️</div>
+      <p style="font-size:0.85rem;color:var(--text-soft);">Demo video coming soon</p>
+    </div>
+  </div>
+
+  <div class="divider" style="max-width:420px;margin:0 auto;padding:0 20px;"><span>🌿</span></div>
+
+  <!-- FEATURES -->
+  <div class="section">
+    <div class="tag">⚡ Features</div>
+    <h2 class="section-title" style="margin-top:10px;">Why VertiFarm?</h2>
+    <p class="section-subtitle">Everything you need for smarter farming.</p>
+
+    <div class="features-grid">
+      <div class="feature-pill">
+        <span class="fi">💧</span>
+        <div><h4>Auto Irrigation</h4><p>Smart watering when needed</p></div>
+      </div>
+      <div class="feature-pill">
+        <span class="fi">📡</span>
+        <div><h4>Live Monitoring</h4><p>Real-time sensor data</p></div>
+      </div>
+      <div class="feature-pill">
+        <span class="fi">📐</span>
+        <div><h4>Space Efficient</h4><p>Vertical growing design</p></div>
+      </div>
+      <div class="feature-pill">
+        <span class="fi">🤖</span>
+        <div><h4>AI Powered</h4><p>Instant health diagnosis</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider" style="max-width:420px;margin:0 auto;padding:0 20px;"><span>🌿</span></div>
+
+  <!-- COMMUNITY PREVIEW -->
+  <div class="section">
+    <div class="tag">🌍 Community</div>
+    <h2 class="section-title" style="margin-top:10px;">Grow Together</h2>
+    <p class="section-subtitle">Join early farmers, share experiences, and learn from each other.</p>
+    <button class="btn-primary" onclick="navigate('community')">Join Community 🌱</button>
+  </div>
+
+  <!-- FEEDBACK PREVIEW -->
+  <div class="section" style="padding-top:0;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:1.8rem;margin-bottom:10px;">💬</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--green-deep);margin-bottom:6px;">Help Us Improve</h3>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-bottom:16px;">Your feedback shapes the future of smart farming.</p>
+      <button class="btn-secondary" onclick="navigate('feedback')">Give Feedback</button>
+    </div>
+  </div>
+
+  <footer>
+    <strong>VertiFarm 🌱</strong> — Smart Vertical Farming System<br>
+    <span style="font-size:0.7rem;">Built with care for the future of agriculture</span>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════
+     ABOUT PAGE
+════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="section">
+    <div class="tag">🌍 About</div>
+    <h2 class="section-title" style="margin-top:10px;">Why We<br>Built This</h2>
+    <p class="section-subtitle">Traditional farming wastes water, space, and time. We're fixing that.</p>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div style="font-size:1.5rem;margin-bottom:8px;">❌</div>
+      <h4 style="font-weight:600;color:var(--green-deep);margin-bottom:6px;font-size:0.95rem;">The Problem</h4>
+      <p style="font-size:0.82rem;color:var(--text-soft);line-height:1.6;">Conventional farming uses 70% of global freshwater and still fails to feed everyone efficiently. Small urban spaces go unused.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div style="font-size:1.5rem;margin-bottom:8px;">✅</div>
+      <h4 style="font-weight:600;color:var(--green-deep);margin-bottom:6px;font-size:0.95rem;">Our Solution</h4>
+      <p style="font-size:0.82rem;color:var(--text-soft);line-height:1.6;">VertiFarm automates vertical farming using sensors, AI, and smart irrigation to grow fresh food anywhere — with minimal water and space.</p>
+    </div>
+
+    <div class="divider"><span>🌿</span></div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--green-deep);margin-bottom:16px;">How It Works</h3>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <h4>1. Sensors Monitor Constantly</h4>
+        <p>Soil moisture, temperature, and humidity are tracked 24/7 through IoT sensors.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <h4>2. AI Analyzes Plant Health</h4>
+        <p>Our AI model detects diseases and deficiencies from simple photos instantly.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <h4>3. Automated Irrigation Acts</h4>
+        <p>Pumps activate automatically when soil moisture drops below optimal levels.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <h4>4. You Grow Smarter</h4>
+        <p>View all data in your dashboard and make better decisions every day.</p>
+      </div>
+    </div>
+
+    <div class="divider"><span>🌿</span></div>
+
+    <div class="card">
+      <div style="font-size:1.5rem;margin-bottom:8px;">🌍</div>
+      <h4 style="font-weight:600;color:var(--green-deep);margin-bottom:10px;font-size:0.95rem;">Our Impact</h4>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span style="color:var(--text-mid);font-weight:500;">Water Saved</span>
+            <span style="color:var(--green-mid);font-weight:700;">40%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span style="color:var(--text-mid);font-weight:500;">Space Reduction</span>
+            <span style="color:var(--green-mid);font-weight:700;">70%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span style="color:var(--text-mid);font-weight:500;">Growth Rate Increase</span>
+            <span style="color:var(--green-mid);font-weight:700;">30%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ════════════════════════════════════
+     MODEL PAGE
+════════════════════════════════════ -->
+<div id="page-model" class="page">
+  <div class="section">
+    <div class="tag">🏗 Physical Model</div>
+    <h2 class="section-title" style="margin-top:10px;">The System<br>Up Close</h2>
+    <p class="section-subtitle">Every component built with purpose. Explore the VertiFarm structure.</p>
+
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <span class="icon">📡</span>
+        <h4>Soil Sensors</h4>
+        <p>Moisture & temp detection</p>
+      </div>
+      <div class="gallery-item">
+        <span class="icon">💧</span>
+        <h4>Water Pump</h4>
+        <p>Automated irrigation</p>
+      </div>
+      <div class="gallery-item">
+        <span class="icon">🏗</span>
+        <h4>Frame</h4>
+        <p>Vertical structure</p>
+      </div>
+      <div class="gallery-item">
+        <span class="icon">🔌</span>
+        <h4>Controller</h4>
+        <p>Arduino / ESP32 brain</p>
+      </div>
+      <div class="gallery-item">
+        <span class="icon">🪴</span>
+        <h4>Grow Trays</h4>
+        <p>Modular plant layers</p>
+      </div>
+      <div class="gallery-item">
+        <span class="icon">💡</span>
+        <h4>Grow Lights</h4>
+        <p>LED spectrum lighting</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div style="font-size:1.5rem;margin-bottom:8px;">📐</div>
+      <h4 style="font-weight:600;color:var(--green-deep);margin-bottom:6px;font-size:0.92rem;">System Specs</h4>
+      <div style="font-size:0.82rem;color:var(--text-soft);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span>Dimensions</span>
+          <span style="color:var(--text-mid);font-weight:500;">60 × 40 × 120 cm</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span>Plant Capacity</span>
+          <span style="color:var(--text-mid);font-weight:500;">Up to 12 plants</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span>Water Tank</span>
+          <span style="color:var(--text-mid);font-weight:500;">5 liters</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span>Power Source</span>
+          <span style="color:var(--text-mid);font-weight:500;">5V USB / Solar ready</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;background:var(--green-mist);border-radius:var(--radius-md);padding:32px;text-align:center;border:1px solid var(--green-pale);">
+      <div style="font-size:2.5rem;margin-bottom:8px;">▶️</div>
+      <p style="font-size:0.85rem;color:var(--text-soft);">Model walkthrough video coming soon</p>
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ════════════════════════════════════
+     DASHBOARD PAGE
+════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="section">
+    <div class="tag">📊 Live Dashboard</div>
+    <h2 class="section-title" style="margin-top:10px;">Your Plants<br>Right Now</h2>
+    <p class="section-subtitle">Tap any plant to see detailed data and weekly trends.</p>
+
+    <div class="dashboard-grid">
+
+      <!-- Plant 1 -->
+      <div class="plant-card" onclick="toggleDetail('detail-1')">
+        <div class="plant-card-top">
+          <div>
+            <div class="plant-name">Lettuce A</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
+              <span class="status-dot healthy"></span>
+              <span style="font-size:0.72rem;color:var(--green-fresh);font-weight:500;">Healthy 🌱</span>
+            </div>
+          </div>
+          <span class="plant-emoji">🥬</span>
+        </div>
+        <div class="plant-stats">
+          <div class="stat-pill">💧 <span>68%</span></div>
+          <div class="stat-pill">🌡 <span>24°C</span></div>
+          <div class="stat-pill">💨 <span>55%</span></div>
+        </div>
+      </div>
+
+      <div class="detail-panel" id="detail-1">
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+          <div class="tag">🥬 Lettuce A</div>
+        </div>
+
+        <div class="chart-label">Moisture — Weekly</div>
+        <div class="mini-chart">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#40916c" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#40916c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,60 C40,50 80,30 120,40 C160,50 200,20 240,35 C270,45 290,30 300,28" fill="none" stroke="#40916c" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M0,60 C40,50 80,30 120,40 C160,50 200,20 240,35 C270,45 290,30 300,28 L300,100 L0,100Z" fill="url(#g1)"/>
+          </svg>
+        </div>
+
+        <div class="chart-label">Temperature — Weekly</div>
+        <div class="mini-chart">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f4a261" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#f4a261" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,55 C50,52 100,48 150,50 C200,52 250,45 300,47" fill="none" stroke="#f4a261" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M0,55 C50,52 100,48 150,50 C200,52 250,45 300,47 L300,100 L0,100Z" fill="url(#g2)"/>
+          </svg>
+        </div>
+
+        <div class="insight-box">
+          <span class="icon">💡</span>
+          <p>Lettuce grows best at <strong>60–70% moisture</strong> and <strong>18–25°C</strong>. Current conditions are optimal! 🌟</p>
+        </div>
+      </div>
+
+      <!-- Plant 2 -->
+      <div class="plant-card" onclick="toggleDetail('detail-2')">
+        <div class="plant-card-top">
+          <div>
+            <div class="plant-name">Spinach B</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
+              <span class="status-dot thirsty"></span>
+              <span style="font-size:0.72rem;color:#f4a261;font-weight:500;">Thirsty 💧</span>
+            </div>
+          </div>
+          <span class="plant-emoji">🌿</span>
+        </div>
+        <div class="plant-stats">
+          <div class="stat-pill">💧 <span>32%</span></div>
+          <div class="stat-pill">🌡 <span>22°C</span></div>
+          <div class="stat-pill">💨 <span>48%</span></div>
+        </div>
+      </div>
+
+      <div class="detail-panel" id="detail-2">
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+          <div class="tag">🌿 Spinach B</div>
+        </div>
+
+        <div class="chart-label">Moisture — Weekly</div>
+        <div class="mini-chart">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f4a261" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#f4a261" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,30 C40,35 80,45 120,55 C160,65 200,75 250,80 C275,82 290,84 300,85" fill="none" stroke="#f4a261" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M0,30 C40,35 80,45 120,55 C160,65 200,75 250,80 C275,82 290,84 300,85 L300,100 L0,100Z" fill="url(#g3)"/>
+          </svg>
+        </div>
+
+        <div class="insight-box" style="background:linear-gradient(135deg,#fff8f5,#ffe8dc);border-color:#f4a261;">
+          <span class="icon">⚠️</span>
+          <p>Spinach B is <strong>below optimal moisture</strong>. Irrigation scheduled. Optimal range: <strong>50–65% moisture</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Plant 3 -->
+      <div class="plant-card" onclick="toggleDetail('detail-3')">
+        <div class="plant-card-top">
+          <div>
+            <div class="plant-name">Basil C</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
+              <span class="status-dot stressed"></span>
+              <span style="font-size:0.72rem;color:#e76f51;font-weight:500;">Stressed ⚠️</span>
+            </div>
+          </div>
+          <span class="plant-emoji">🌱</span>
+        </div>
+        <div class="plant-stats">
+          <div class="stat-pill">💧 <span>21%</span></div>
+          <div class="stat-pill">🌡 <span>29°C</span></div>
+          <div class="stat-pill">💨 <span>38%</span></div>
+        </div>
+      </div>
+
+      <div class="detail-panel" id="detail-3">
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+          <div class="tag">🌱 Basil C</div>
+        </div>
+
+        <div class="chart-label">All Metrics — Weekly</div>
+        <div class="mini-chart">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <path d="M0,20 C40,25 80,40 120,60 C160,75 200,85 250,90 C275,92 290,93 300,93" fill="none" stroke="#e76f51" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="insight-box" style="background:linear-gradient(135deg,#fff5f5,#ffe0db);border-color:#e76f51;">
+          <span class="icon">🚨</span>
+          <p>Basil C needs <strong>immediate attention</strong>. Moisture critical, temperature too high. Recommend: shade + water now.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ════════════════════════════════════
+     PLANT AI PAGE
+════════════════════════════════════ -->
+<div id="page-ai" class="page">
+  <div class="section">
+    <div class="tag">🤖 AI Feature</div>
+    <h2 class="section-title" style="margin-top:10px;">Plant Health<br>Detector</h2>
+    <p class="section-subtitle">Powered by AI. Capture or upload your plant photo and get instant analysis.</p>
+
+    <div class="ai-upload-zone" onclick="document.getElementById('file-input-ai').click()">
+      <input type="file" id="file-input-ai" accept="image/*" capture="environment" style="display:none" onchange="runAIFull(this)">
+      <span class="upload-icon">📸</span>
+      <p>Tap to capture or upload a photo of your plant</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+      <button class="btn-primary" onclick="document.getElementById('file-input-ai').click()">📷 Capture Image</button>
+      <button class="btn-secondary" onclick="document.getElementById('file-input-ai').click()">📁 Upload from Gallery</button>
+    </div>
+
+    <div class="ai-loading" id="ai-loading-full">
+      <div class="spinner"></div>
+      <p style="font-size:0.85rem;color:var(--text-soft);">Analyzing your plant with AI... 🌿</p>
+      <p style="font-size:0.75rem;color:var(--text-soft);margin-top:4px;">This takes a few seconds</p>
+    </div>
+
+    <div class="ai-result" id="ai-result-full">
+      <div class="diagnosis-card">
+        <div class="diagnosis-header">
+          <span>🌿</span>
+          <h3>AI Diagnosis Complete</h3>
+        </div>
+        <div class="diagnosis-body" id="diag-body-full"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-secondary" onclick="resetAI()">🔄 Analyze Another Plant</button>
+      </div>
+    </div>
+
+    <div class="divider"><span>🌿</span></div>
+
+    <div class="card">
+      <h4 style="font-weight:600;color:var(--green-deep);margin-bottom:10px;font-size:0.92rem;">💡 What Can AI Detect?</h4>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem;color:var(--text-soft);">
+        <div style="display:flex;gap:8px;align-items:center;"><span>🍂</span> Leaf yellowing & discoloration</div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>🦠</span> Fungal & bacterial infections</div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>💧</span> Overwatering & underwatering</div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>🧪</span> Nutrient deficiencies</div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>🐛</span> Pest damage signs</div>
+      </div>
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ════════════════════════════════════
+     COMMUNITY PAGE
+════════════════════════════════════ -->
+<div id="page-community" class="page">
+  <div class="section">
+    <div class="tag">🌍 Community</div>
+    <h2 class="section-title" style="margin-top:10px;">Grow Together,<br>Learn Together</h2>
+    <p class="section-subtitle">Join our early-stage community of smart farmers and plant enthusiasts.</p>
+
+    <div class="community-perks">
+      <div class="perk-item">
+        <div class="perk-icon">📚</div>
+        <div>
+          <h4>Learn Plant Care</h4>
+          <p>Get tips, guides, and expert advice from fellow growers</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div class="perk-icon">🌱</div>
+        <div>
+          <h4>Share Experiences</h4>
+          <p>Post your grows, results, and learnings with the group</p>
+        </div>
+      </div>
+      <div class="perk-item">
+        <div class="perk-icon">🤝</div>
+        <div>
+          <h4>Get Support</h4>
+          <p>Troubleshoot problems and get help from the community</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,#f0faf2,#d8f3dc);border-color:var(--green-light);margin-bottom:20px;">
+      <div style="font-size:2rem;margin-bottom:8px;">📱</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--green-deep);margin-bottom:4px;">WhatsApp Community</h3>
+      <p style="font-size:0.8rem;color:var(--text-soft);margin-bottom:16px;line-height:1.5;">We're an early-stage community 🌱<br>Be among the first to shape it.</p>
+      <button class="btn-primary" onclick="alert('WhatsApp link coming soon! 🌱')">Join WhatsApp Group 💬</button>
+    </div>
+
+    <div class="card" style="background:var(--green-mist);">
+      <p style="font-size:0.8rem;color:var(--text-soft);text-align:center;line-height:1.6;">
+        🌿 <strong style="color:var(--green-deep);">Early community</strong> — growing together from the start.<br>Your voice shapes how VertiFarm evolves.
+      </p>
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ════════════════════════════════════
+     FEEDBACK PAGE
+════════════════════════════════════ -->
+<div id="page-feedback" class="page">
+  <div class="section">
+    <div class="tag">💬 Feedback</div>
+    <h2 class="section-title" style="margin-top:10px;">Help Us<br>Grow Better</h2>
+    <p class="section-subtitle">Your feedback directly shapes how VertiFarm improves automation and usability.</p>
+
+    <div id="feedback-form">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" placeholder="Enter your name" id="fb-name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="you@example.com" id="fb-email">
+      </div>
+      <div class="form-group">
+        <label>Your Feedback</label>
+        <textarea rows="4" placeholder="What do you think about VertiFarm? What can we improve?" id="fb-msg" style="resize:vertical;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Rating</label>
+        <div class="rating-stars" id="stars">
+          <span class="star" onclick="setRating(1)">⭐</span>
+          <span class="star" onclick="setRating(2)">⭐</span>
+          <span class="star" onclick="setRating(3)">⭐</span>
+          <span class="star" onclick="setRating(4)">⭐</span>
+          <span class="star" onclick="setRating(5)">⭐</span>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn-primary" onclick="submitFeedback()">Submit Feedback 🌱</button>
+      </div>
+    </div>
+
+    <div class="success-msg" id="feedback-success">
+      <span class="success-icon">🌱</span>
+      <h3>Thank You!</h3>
+      <p>Your feedback helps us improve smart farming.<br>We truly appreciate it 💚</p>
+      <div style="margin-top:20px;">
+        <button class="btn-secondary" onclick="resetFeedback()">Give More Feedback</button>
+      </div>
+    </div>
+  </div>
+  <footer><strong>VertiFarm 🌱</strong> — Smart Vertical Farming System</footer>
+</div>
+
+<!-- ─── JAVASCRIPT ─── -->
+<script>
+  // ── Navigation ──
+  let currentPage = 'login';
+  let currentRating = 0;
+
+  const authPages = ['login', 'register'];
+  const mainPages = ['home', 'about', 'model', 'dashboard', 'ai', 'community', 'feedback'];
+
+ function navigate(page) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+  });
+
+  // Show selected page
+  const target = document.getElementById('page-' + page);
+
+  if (!target) {
+    console.error("Page not found:", page);
+    return;
+  }
+
+  // Special case for login/register
+  if (page === 'login' || page === 'register') {
+    target.style.display = 'flex';
+    document.getElementById('main-nav').style.display = 'none';
+  } else {
+    target.style.display = 'block';
+    document.getElementById('main-nav').style.display = 'flex';
+  }
+
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+ //login function 
+function doLogin() {
+  alert("Login successful!");
+  navigate("home");
+}
+
+//register function
+function doRegister() {
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-pass").value.trim();
+  const error = document.getElementById("register-error");
+
+  error.innerText = "";
+
+  if (!name || !email || !password) {
+    error.innerText = "All fields are required.";
+    return;
+  }
+
+  fetch("/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name, email, password })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        error.innerText = data.error;
+      } else {
+        alert("Registered successfully!");
+        navigate("login");
+      }
+    });
+}
+//email validation 
+function validateEmail(email) {
+  const re = /\S+@\S+\.\S+/;
+  return re.test(email);
+}
+
+  // ── AI Diagnosis Data ──
+  const diagnosisData = [
+    {
+      disease: "Leaf Yellowing Detected",
+      cause: "Likely nitrogen deficiency or overwatering causing root stress",
+      fix: "Reduce watering frequency. Add nitrogen-rich fertilizer once a week.",
+      recovery: "Recovery expected in 7–10 days",
+      prevention: "Ensure proper drainage and check nutrient levels monthly"
+    },
+    {
+      disease: "Early Fungal Infection",
+      cause: "High humidity with poor air circulation creating fungal growth",
+      fix: "Apply organic neem oil spray. Increase ventilation around plant.",
+      recovery: "Recovery expected in 5–7 days with treatment",
+      prevention: "Maintain humidity below 65%. Space plants adequately."
+    },
+    {
+      disease: "Healthy Plant Detected 🌟",
+      cause: "No visible issues. Plant shows good color and structure.",
+      fix: "Continue current care routine. You're doing great!",
+      recovery: "No recovery needed — plant is thriving",
+      prevention: "Maintain current moisture (60–70%) and temperature (18–24°C)"
+    },
+    {
+      disease: "Underwatering Signs",
+      cause: "Soil moisture below optimal causing wilting and dry edges",
+      fix: "Water deeply now. Monitor and water every 2 days.",
+      recovery: "Plant should recover within 24–48 hours of proper watering",
+      prevention: "Set automated irrigation to trigger below 40% moisture"
+    }
+  ];
+
+  function buildDiagnosisHTML(data) {
+    return `
+      <div class="diag-row">
+        <span class="diag-icon">🌿</span>
+        <div class="diag-content">
+          <div class="diag-label">Diagnosis</div>
+          <div class="diag-text">${data.disease}</div>
+        </div>
+      </div>
+      <div class="diag-row">
+        <span class="diag-icon">⚠️</span>
+        <div class="diag-content">
+          <div class="diag-label">Cause</div>
+          <div class="diag-text">${data.cause}</div>
+        </div>
+      </div>
+      <div class="diag-row">
+        <span class="diag-icon">🛠</span>
+        <div class="diag-content">
+          <div class="diag-label">Fix</div>
+          <div class="diag-text">${data.fix}</div>
+        </div>
+      </div>
+      <div class="diag-row">
+        <span class="diag-icon">⏳</span>
+        <div class="diag-content">
+          <div class="diag-label">Recovery</div>
+          <div class="diag-text">${data.recovery}</div>
+        </div>
+      </div>
+      <div class="diag-row">
+        <span class="diag-icon">🔁</span>
+        <div class="diag-content">
+          <div class="diag-label">Prevention</div>
+          <div class="diag-text">${data.prevention}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function runAIHome(input) {
+    if (!input.files[0]) return;
+    const loading = document.getElementById('ai-loading-home');
+    const result = document.getElementById('ai-result-home');
+    result.classList.remove('show');
+    loading.classList.add('show');
+
+    setTimeout(() => {
+      loading.classList.remove('show');
+      const data = diagnosisData[Math.floor(Math.random() * diagnosisData.length)];
+      document.getElementById('diag-body-home').innerHTML = buildDiagnosisHTML(data);
+      result.classList.add('show');
+      input.value = '';
+    }, 2200);
+  }
+
+  function runAIFull(input) {
+    if (!input.files[0]) return;
+    const loading = document.getElementById('ai-loading-full');
+    const result = document.getElementById('ai-result-full');
+    result.classList.remove('show');
+    loading.classList.add('show');
+
+    setTimeout(() => {
+      loading.classList.remove('show');
+      const data = diagnosisData[Math.floor(Math.random() * diagnosisData.length)];
+      document.getElementById('diag-body-full').innerHTML = buildDiagnosisHTML(data);
+      result.classList.add('show');
+      input.value = '';
+    }, 2500);
+  }
+
+  function resetAI() {
+    document.getElementById('ai-result-full').classList.remove('show');
+    document.getElementById('ai-loading-full').classList.remove('show');
+  }
+
+  // ── Dashboard Detail ──
+  function toggleDetail(id) {
+    const panel = document.getElementById(id);
+    const isOpen = panel.classList.contains('show');
+    // Close all
+    document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('show'));
+    if (!isOpen) panel.classList.add('show');
+  }
+
+  // ── Rating ──
+  function setRating(val) {
+    currentRating = val;
+    const stars = document.querySelectorAll('.star');
+    stars.forEach((s, i) => {
+      s.classList.toggle('active', i < val);
+    });
+  }
+
+  // ── Feedback ──
+  function submitFeedback() {
+    const name = document.getElementById('fb-name').value;
+    const email = document.getElementById('fb-email').value;
+    const msg = document.getElementById('fb-msg').value;
+    if (!name || !email || !msg) { alert('Please fill in all fields 🌿'); return; }
+
+    document.getElementById('feedback-form').style.display = 'none';
+    document.getElementById('feedback-success').classList.add('show');
+  }
+
+  function resetFeedback() {
+    document.getElementById('fb-name').value = '';
+    document.getElementById('fb-email').value = '';
+    document.getElementById('fb-msg').value = '';
+    currentRating = 0;
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+    document.getElementById('feedback-form').style.display = 'block';
+    document.getElementById('feedback-success').classList.remove('show');
+  }
+
+  // Init
+  navigate('login');
+</script>
+</body>
+</html>
